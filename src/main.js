@@ -76,34 +76,34 @@ const PAPERCUT_CHAPTERS = [
   {
     hotelId: 'chiaohsi',
     zh: {
-      tag: 'CHAPTER 01 • 礁溪・北投・知本',
-      body: '以層疊紙藝微縮台灣山嵐與溫泉亭台，在溫潤美人湯與檜木香氣中卸下日常喧囂。',
+      tag: 'PHOTO 01 • 單張實景照片 3D 空間重建',
+      body: '由單張礁溪老爺套房實景照片透過深度圖即時反投影至 3D 空間。拖曳環視或滾輪步入，感受原石湯池、榻榻米與窗外蘭陽山嵐的立體景深。',
     },
     en: {
-      tag: 'CHAPTER 01 • JIAOXI • BEITOU • CHIHPIN',
-      body: 'Layered paper mountains and hinoki bath pavilions capturing Taiwan’s serene hot-spring sanctuaries.',
+      tag: 'PHOTO 01 • SINGLE-IMAGE 3D RECONSTRUCTION',
+      body: 'Reconstructed in real time from a single suite photograph using perspective ray-projected 3D depth. Drag to orbit or scroll to step inside.',
     },
   },
   {
-    hotelId: 'tainan',
+    hotelId: 'taichung',
     zh: {
-      tag: 'CHAPTER 02 • 台南・台中・南港',
-      body: '翻開老爺行旅的紅磚拱廊與美術館天窗，走入府城窗花工藝與當代設計的城市對話。',
+      tag: 'PHOTO 02 • 單張實景照片 3D 空間重建',
+      body: '將台中大毅老爺行旅星光套房轉化為可探索的立體空間：前景扶手椅、雕塑藝廊與遠景斜角天窗夜色自然呈現真實 3D 透視視差。',
     },
     en: {
-      tag: 'CHAPTER 02 • TAINAN • TAICHUNG • NANGANG',
-      body: 'Unfold red-brick Tainan arches and Taichung art-gallery skylights celebrating local craft and design.',
+      tag: 'PHOTO 02 • SINGLE-IMAGE 3D RECONSTRUCTION',
+      body: 'Step into The Place Taichung penthouse: foreground oak armchair, mid-ground sculptural art, and twilight skylight skyline separate in true 3D.',
     },
   },
   {
     hotelId: 'palau',
     zh: {
-      tag: 'CHAPTER 03 • 帛琉・模里西斯',
-      body: '跨越太平洋與印度洋的燙金海浪，在私人白沙灘與翡翠潟湖寫下終生難忘的海島假期。',
+      tag: 'PHOTO 03 • 單張實景照片 3D 空間重建',
+      body: '單張帛琉老爺海濱別墅實景照片化為沉浸 3D 空間：藤編躺椅與紗幔四柱床浮現於前景，三面落地玻璃外的翡翠潟湖隨視角流動。',
     },
     en: {
-      tag: 'CHAPTER 03 • PALAU • MAURITIUS',
-      body: 'Gilded paper waves unfolding into turquoise lagoons, private beaches, and sunlit island pavilions.',
+      tag: 'PHOTO 03 • SINGLE-IMAGE 3D RECONSTRUCTION',
+      body: 'A single Palau villa photograph transformed into navigable 3D depth — canopy bed and rattan lounge floating in front of turquoise Rock Islands.',
     },
   },
 ];
