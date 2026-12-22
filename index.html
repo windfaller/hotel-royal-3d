@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>老爺酒店集團 Hotel Royal Group — Three.js 互動官網概念展</title>
+  <meta
+    name="description"
+    content="老爺酒店集團（Hotel Royal Group）官網 Three.js 互動改版概念展：山海地形、湯泉水墨、建築微縮、電影長廊、立體手帳、光陰粒子六大 3D/2D 沉浸式體驗。"
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23090c11'/%3E%3Cpath d='M20 5C20 12.5 14.5 18 7 20C14.5 22 20 27.5 20 35C20 27.5 25.5 22 33 20C25.5 18 20 12.5 20 5Z' fill='none' stroke='%23d8b878' stroke-width='2'/%3E%3Ccircle cx='20' cy='20' r='3' fill='%23d8b878'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Sans+TC:wght@300;400;500;600&family=Noto+Serif+TC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <script type="module" crossorigin src="./assets/index-6rNCMHBM.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DpiWUxIE.css">
+</head>
+<body data-theme="dark" data-concept="topo">
+  <!-- Full-bleed WebGL Stage -->
+  <div id="webgl-stage" class="webgl-stage" aria-label="Interactive Three.js Experience"></div>
+
+  <!-- Adaptive Top Navigation Header -->
+  <header class="site-header" id="site-header">
+    <a href="#top" class="brand-lockup" id="brand-home-btn" aria-label="Hotel Royal Group Home">
+      <svg class="brand-emblem" viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
+        <path d="M20 4C20 12 14 18 6 20C14 22 20 28 20 36C20 28 26 22 34 20C26 18 20 12 20 4Z" fill="none" stroke="currentColor" stroke-width="1.35" />
+        <circle cx="20" cy="20" r="3" fill="currentColor" />
+        <path d="M11 11L15 15M29 11L25 15M11 29L15 25M29 29L25 25" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" />
+      </svg>
+      <span class="brand-text">
+        <span class="brand-en" data-i18n="brandSub">HOTEL ROYAL GROUP</span>
+        <span class="brand-zh" data-i18n="brandTitle">老爺酒店集團</span>
+      </span>
+    </a>
+
+    <nav class="main-nav" aria-label="Primary navigation">
+      <button type="button" class="nav-link" id="open-destinations-btn" data-i18n="navDestinations">旗下 14 館</button>
+      <button type="button" class="nav-link" id="open-story-btn" data-i18n="navStory">老爺故事</button>
+    </nav>
+
+    <div class="header-actions">
+      <button type="button" class="icon-pill" id="motion-toggle-btn" title="Pause / Resume 3D Motion">
+        <span class="motion-indicator" aria-hidden="true"></span>
+        <span class="motion-label" data-i18n="motionPause">暫停動態</span>
+      </button>
+      <button type="button" class="icon-pill lang-pill" id="lang-toggle-btn" aria-label="Switch Language">
+        <span class="lang-zh is-current">繁</span>
+        <span class="lang-sep">/</span>
+        <span class="lang-en">EN</span>
+      </button>
+      <button type="button" class="cta-reserve" id="open-booking-btn" data-i18n="navBooking">立即訂房</button>
+    </div>
+  </header>
+
+  <!-- Main Interactive Overlay HUDs (One active per concept) -->
+  <main class="hud-layer" id="hud-layer" tabindex="-1">
+    <!-- Single H1 dynamically synchronized to active concept for clean semantics -->
+    <h1 class="sr-only" id="active-concept-h1">老爺酒店集團 — 山海地形 3D 官網概念</h1>
+
+    <!-- CONCEPT 01 OVERLAY: Island Topography -->
+    <section class="concept-hud is-active" data-hud="topo" aria-label="Island Topography Controls">
+      <aside class="glass-card topo-card" id="topo-hotel-card">
+        <div class="card-media">
+          <img id="topo-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="礁溪老爺酒店" width="1344" height="756" fetchpriority="high" />
+          <span class="card-badge" id="topo-badge">老爺酒店 • Hotel Royal</span>
+        </div>
+        <div class="card-body">
+          <p class="card-region" id="topo-region">宜蘭・礁溪</p>
+          <h2 class="card-title" id="topo-name">礁溪老爺酒店</h2>
+          <p class="card-subtitle" id="topo-en">Hotel Royal Chiaohsi</p>
+          <p class="card-desc" id="topo-tagline">座落五峰旗山麓，坐擁美人湯與蘭陽平原無邊際景致</p>
+          <div class="card-price-row">
+            <span class="price-value" id="topo-price">NT$ 12,800</span>
+            <span class="price-unit" data-i18n="fromPrice">每晚起</span>
+          </div>
+          <div class="card-actions">
+            <button type="button" class="btn-gold" id="topo-book-btn" data-i18n="bookStay">立即預訂</button>
+            <button type="button" class="btn-ghost" id="topo-detail-btn" data-i18n="exploreHotel">探索館別故事 →</button>
+          </div>
+        </div>
+      </aside>
+
+      <div class="corner-meta bottom-right">
+        <button type="button" class="mini-action" id="topo-reset-btn">↻ 重置視角</button>
+        <span class="coord-text">23.9739° N, 120.9796° E • 3D TOPOGRAPHY</span>
+      </div>
+    </section>
+
+    <!-- CONCEPT 02 OVERLAY: Ink & Fluid Shader -->
+    <section class="concept-hud" data-hud="ink" aria-label="Ink & Thermal Sanctuary">
+      <div class="ink-layout">
+        <div class="ink-poetics">
+          <div class="vertical-calligraphy" aria-hidden="true">心・地・人・憶</div>
+          <div class="ink-copy">
+            <p class="ink-eyebrow">CREATE UNFORGETTABLE STORIES</p>
+            <h2 class="ink-heading" id="ink-title">以水墨為引，探尋大地與心靈的溫柔對話</h2>
+            <p class="ink-desc" id="ink-desc">
+              滑動水面泛起微光漣漪，體驗老爺酒店集團深植台灣土地的款待溫度與溫泉療癒。
+            </p>
+            <div class="ink-mood-tabs" role="tablist" aria-label="Sensory Moods">
+              <button type="button" class="ink-tab is-active" data-ink-mood="0">01 湯泉療癒</button>
+              <button type="button" class="ink-tab" data-ink-mood="1">02 旅居美學</button>
+              <button type="button" class="ink-tab" data-ink-mood="2">03 旬味茶席</button>
+              <button type="button" class="ink-tab" data-ink-mood="3">04 山林體驗</button>
+            </div>
+          </div>
+        </div>
+
+        <figure class="ink-vignette" id="ink-vignette">
+          <img id="ink-vignette-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="溫泉景致" width="1344" height="756" />
+          <figcaption class="ink-vignette-cap">
+            <span id="ink-vignette-label">礁溪老爺酒店・五峰旗美人湯</span>
+            <button type="button" class="text-link" id="ink-explore-btn" data-i18n="exploreHotel">探索館別 →</button>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- CONCEPT 03 OVERLAY: Floor Plan to 3D Room & Window View -->
+    <section class="concept-hud" data-hud="diorama" aria-label="Floor Plan to 3D Suite Controls">
+      <div class="diorama-stamp">
+        <p class="stamp-kicker">ARCHITECTURAL FLOOR PLAN → 3D</p>
+        <p class="stamp-title">ROYAL ONSEN SUITE • 112 m²</p>
+        <div class="plan-view-toggle" role="group" aria-label="2D Plan or 3D Suite View">
+          <button type="button" class="mini-action" id="diorama-plan-btn">⊞ 2D 平面圖</button>
+          <button type="button" class="mini-action is-active-pill" id="diorama-3d-btn">◈ 3D 實景展開</button>
+        </div>
+      </div>
+
+      <aside class="studio-card diorama-card" id="diorama-card">
+        <div class="lighting-segmented" role="group" aria-label="Time of Day Lighting">
+          <button type="button" class="light-btn is-active" data-lighting="day">☀ 晨光 DAY</button>
+          <button type="button" class="light-btn" data-lighting="dusk">◐ 暮色 DUSK</button>
+          <button type="button" class="light-btn" data-lighting="night">☾ 夜境 NIGHT</button>
+        </div>
+        <div class="unfold-slider-row">
+          <label for="diorama-unfold-range">平面圖 → 3D 展開</label>
+          <input type="range" id="diorama-unfold-range" min="0" max="1" step="0.01" value="1" />
+        </div>
+        <p class="studio-tag" id="diorama-spot-tag">01 景觀湯池</p>
+        <h2 class="studio-title" id="diorama-spot-title">火山岩美人湯與山景露台</h2>
+        <p class="studio-specs">112 m² • Yilan Mountain &amp; Pacific Horizon</p>
+        <p class="studio-desc" id="diorama-spot-desc">
+          從平面圖原寸展開的降板原石溫泉池，引進礁溪 42°C 碳酸氫鈉泉，泡湯同時直望窗外雲霧山谷。
+        </p>
+        <div class="diorama-spot-pills">
+          <button type="button" class="spot-chip is-active" data-spot="onsen">01 景觀湯池</button>
+          <button type="button" class="spot-chip" data-spot="tatami">02 和室茶席</button>
+          <button type="button" class="spot-chip" data-spot="window">03 窗外山海</button>
+        </div>
+        <button type="button" class="btn-dark-solid" id="diorama-explore-btn" data-i18n="exploreHotel">探索套房與館別</button>
+      </aside>
+    </section>
+
+    <!-- CONCEPT 04 OVERLAY: Spatial Story Corridor -->
+    <section class="concept-hud" data-hud="corridor" aria-label="Brand Heritage Corridor">
+      <div class="corridor-header">
+        <p class="corridor-years">1977 — 2026</p>
+        <h2 class="corridor-title" id="corridor-headline">創造精彩難忘的故事</h2>
+        <p class="corridor-sub" id="corridor-subline">CELEBRATING NEARLY 50 YEARS • 14 DESTINATIONS FROM TAIWAN TO THE WORLD</p>
+      </div>
+
+      <aside class="corridor-timeline" id="corridor-timeline" aria-label="Chronological Timeline"></aside>
+
+      <div class="corridor-caption-bar">
+        <div class="corridor-caption-info">
+          <span class="corridor-counter" id="corridor-counter">01 / 08</span>
+          <div>
+            <h3 class="corridor-hotel-name" id="corridor-hotel-name">台北老爺酒店</h3>
+            <p class="corridor-hotel-meta" id="corridor-hotel-meta">1984 • 台北・中山北路</p>
+          </div>
+        </div>
+        <div class="corridor-controls">
+          <button type="button" class="circle-nav-btn" id="corridor-prev-btn" aria-label="Previous Frame">←</button>
+          <button type="button" class="circle-nav-btn" id="corridor-next-btn" aria-label="Next Frame">→</button>
+          <button type="button" class="btn-gold compact" id="corridor-open-btn" data-i18n="exploreHotel">閱讀館別故事</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONCEPT 05 OVERLAY: Single Photo to 3D Spatial Room -->
+    <section class="concept-hud" data-hud="papercut" aria-label="Single Photo to 3D Spatial Room">
+      <div class="photo3d-topbar">
+        <div class="photo3d-title-wrap">
+          <p class="photo3d-kicker" id="papercut-kicker">SINGLE PHOTO → 3D DEPTH RECONSTRUCTION</p>
+          <h2 class="photo3d-title" id="papercut-title">實景立體客房</h2>
+        </div>
+
+        <div class="photo3d-mode-pill" role="group" aria-label="3D Photo Reconstruction Mode">
+          <button type="button" class="photo3d-mode-btn is-active" data-room3d="3d">◈ 沉浸 3D 實景</button>
+          <button type="button" class="photo3d-mode-btn" data-room3d="mesh">▦ 3D 深度網格</button>
+          <button type="button" class="photo3d-mode-btn" data-room3d="flat">▭ 2D 原圖對比</button>
+        </div>
+      </div>
+
+      <div class="photo3d-suite-dock" role="tablist" aria-label="Suite Photo Selector">
+        <button type="button" class="chapter-btn is-active" data-chapter="0">
+          <span class="chapter-zh">01 礁溪溫泉套房</span>
+          <span class="chapter-en">ONSEN SUITE</span>
+        </button>
+        <button type="button" class="chapter-btn" data-chapter="1">
+          <span class="chapter-zh">02 台中藝廊套房</span>
+          <span class="chapter-en">GALLERY SUITE</span>
+        </button>
+        <button type="button" class="chapter-btn" data-chapter="2">
+          <span class="chapter-zh">03 帛琉海景別墅</span>
+          <span class="chapter-en">LAGOON VILLA</span>
+        </button>
+      </div>
+
+      <aside class="photo3d-story-note" id="papercut-note">
+        <p class="note-chapter" id="papercut-note-tag">PHOTO 01 • 單張實景照片 3D 空間重建</p>
+        <p class="note-text" id="papercut-note-body">由單張礁溪老爺套房實景照片即時透過深度圖反投影至 3D 空間，拖曳環視或滾輪步入體驗立體景深。</p>
+        <button type="button" class="text-link" id="papercut-open-btn">探索館別與訂房 →</button>
+      </aside>
+    </section>
+
+    <!-- CONCEPT 06 OVERLAY: Particles of Time -->
+    <section class="concept-hud" data-hud="particles" aria-label="Particles of Time Sanctuary">
+      <div class="particles-poetic-block">
+        <p class="particles-eyebrow">EPISODE 06 • THE PARTICLES OF TIME</p>
+        <h2 class="particles-title" id="particles-title">時間的流動，<br />與身心的歸處</h2>
+        <p class="particles-sub" id="particles-sub">
+          三萬光粒隨微風聚散成山嵐與水畔涼亭，撥動右側時光圓盤，感受老爺四時之境。
+        </p>
+        <div class="particles-rec" id="particles-rec">
+          <span class="rec-label" id="particles-rec-label">暮色推薦 • 知本老爺酒店</span>
+          <button type="button" class="btn-ghost light" id="particles-open-btn" data-i18n="exploreHotel">前往探索 →</button>
+        </div>
+      </div>
+
+      <div class="time-dial-widget" role="group" aria-label="Time of Day Selector">
+        <div class="dial-ring" id="dial-ring" style="--dial-angle: 135deg;">
+          <div class="dial-needle" aria-hidden="true"></div>
+          <div class="dial-center">
+            <span class="dial-center-label">TIME</span>
+            <span class="dial-center-val" id="dial-current-label">暮色</span>
+          </div>
+        </div>
+        <button type="button" class="dial-stop pos-top" data-tod="dawn">晨曦</button>
+        <button type="button" class="dial-stop pos-right" data-tod="noon">午後</button>
+        <button type="button" class="dial-stop pos-bottom is-active" data-tod="dusk">暮色</button>
+        <button type="button" class="dial-stop pos-left" data-tod="starlight">星空</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Persistent Bottom Floating 6-Concept Switcher Dock -->
+  <nav class="concept-dock-wrap" aria-label="Website Concept Switcher">
+    <p class="concept-hint" id="concept-hint">拖曳旋轉 3D 島嶼地形，點擊發光座標探索老爺台灣據點</p>
+    <div class="concept-dock" id="concept-dock" role="tablist">
+      <button type="button" class="dock-arrow" id="dock-prev-btn" aria-label="Previous Concept">‹</button>
+      <div class="dock-items" id="dock-items"></div>
+      <button type="button" class="dock-arrow" id="dock-next-btn" aria-label="Next Concept">›</button>
+    </div>
+  </nav>
+
+  <!-- Native <dialog> Hotel Directory & Detail Drawer -->
+  <dialog class="royal-drawer" id="hotel-drawer" closedby="any" aria-labelledby="drawer-title">
+    <div class="drawer-shell">
+      <div class="drawer-header">
+        <div>
+          <p class="drawer-kicker" id="drawer-kicker">HOTEL ROYAL GROUP • 14 DESTINATIONS</p>
+          <h2 class="drawer-title" id="drawer-title">老爺酒店集團 旗下據點</h2>
+        </div>
+        <button type="button" class="dialog-close-btn" id="drawer-close-btn" aria-label="Close Drawer" autofocus>✕</button>
+      </div>
+
+      <div class="drawer-tabs" id="drawer-brand-tabs" role="tablist">
+        <button type="button" class="drawer-tab is-active" data-brand="all">全部 14 館</button>
+        <button type="button" class="drawer-tab" data-brand="Hotel Royal">老爺酒店</button>
+        <button type="button" class="drawer-tab" data-brand="The Place">老爺行旅</button>
+        <button type="button" class="drawer-tab" data-brand="Royal Inn">老爺會館</button>
+        <button type="button" class="drawer-tab" data-brand="Worldwide">海外酒店</button>
+      </div>
+
+      <div class="drawer-content" id="drawer-content"></div>
+    </div>
+  </dialog>
+
+  <!-- Native <dialog> Brand Heritage Modal -->
+  <dialog class="royal-modal" id="story-modal" closedby="any" aria-labelledby="story-modal-title">
+    <div class="modal-shell">
+      <div class="modal-header">
+        <div>
+          <p class="modal-kicker">HEART • LAND • PEOPLE • MEMORY</p>
+          <h2 class="modal-title" id="story-modal-title" data-i18n="storyTitle">1977 — 2026 近半世紀款待精神</h2>
+        </div>
+        <button type="button" class="dialog-close-btn" id="story-close-btn" aria-label="Close Story Modal" autofocus>✕</button>
+      </div>
+      <div class="story-hero-strip">
+        <img id="story-hero-img" src="" alt="台北老爺酒店" width="1344" height="756" loading="lazy" />
+      </div>
+      <p class="story-body" data-i18n="storyBody">
+        老爺酒店集團起源臺灣，由創辦人林清波先生於 1977 年創立，以「ROYAL」為名，音近「老爺」，象徵尊貴與真摯待客之道。
+      </p>
+      <dl class="story-metrics">
+        <div>
+          <dt>1977</dt>
+          <dd>品牌創立於台北中山</dd>
+        </div>
+        <div>
+          <dt>4</dt>
+          <dd>大品牌與海外版圖</dd>
+        </div>
+        <div>
+          <dt>14</dt>
+          <dd>台灣與海內外精選據點</dd>
+        </div>
+      </dl>
+    </div>
+  </dialog>
+
+  <!-- Native <dialog> Interactive Reservation Modal -->
+  <dialog class="royal-modal booking-modal" id="booking-modal" closedby="any" aria-labelledby="booking-modal-title">
+    <div class="modal-shell">
+      <div class="modal-header">
+        <div>
+          <p class="modal-kicker" data-i18n="bookingSub">創造精彩難忘的故事 — 官網專屬禮遇</p>
+          <h2 class="modal-title" id="booking-modal-title" data-i18n="bookingTitle">預訂老爺假期</h2>
+        </div>
+        <button type="button" class="dialog-close-btn" id="booking-close-btn" aria-label="Close Reservation Modal" autofocus>✕</button>
+      </div>
+
+      <form id="booking-form" class="booking-form">
+        <div class="form-row">
+          <label for="booking-hotel" data-i18n="selectHotel">選擇入住飯店</label>
+          <select id="booking-hotel" name="hotel" required></select>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label for="booking-checkin" data-i18n="checkIn">入住日期</label>
+            <input type="date" id="booking-checkin" name="checkin" required />
+          </div>
+          <div class="form-row">
+            <label for="booking-checkout" data-i18n="checkOut">退房日期</label>
+            <input type="date" id="booking-checkout" name="checkout" required />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label for="booking-room" data-i18n="roomType">房型選擇</label>
+            <select id="booking-room" name="room"></select>
+          </div>
+          <div class="form-row">
+            <label for="booking-guests" data-i18n="guests">入住人數</label>
+            <select id="booking-guests" name="guests">
+              <option value="1">1 位貴賓 / 1 Guest</option>
+              <option value="2" selected>2 位貴賓 / 2 Guests</option>
+              <option value="3">3 位貴賓 / 3 Guests</option>
+              <option value="4">4 位貴賓 / 4 Guests</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label for="booking-name" data-i18n="guestName">訂房貴賓姓名</label>
+            <input type="text" id="booking-name" name="name" autocomplete="name" placeholder="王老爺 / Alex Wang" required />
+          </div>
+          <div class="form-row">
+            <label for="booking-email" data-i18n="guestEmail">電子郵件</label>
+            <input type="email" id="booking-email" name="email" inputmode="email" autocomplete="email" placeholder="guest@hotelroyal.com.tw" required />
+          </div>
+        </div>
+
+        <div class="booking-summary">
+          <span class="summary-label" data-i18n="estTotal">預估總金額（含稅與雙人早餐）</span>
+          <strong class="summary-price" id="booking-total">NT$ 25,600</strong>
+        </div>
+
+        <button type="submit" class="btn-gold full-width" data-i18n="confirmBooking">確認模擬預訂</button>
+      </form>
+
+      <div id="booking-confirmation" class="booking-confirmation" hidden>
+        <div class="confirm-badge">✓</div>
+        <h3 data-i18n="bookingDoneTitle">已收到您的旅程預約</h3>
+        <p data-i18n="bookingDoneMsg">此為老爺酒店官網 Three.js 互動改版展示，您的專屬旅程提案已生成。</p>
+        <div class="confirm-receipt" id="booking-receipt"></div>
+        <button type="button" class="btn-gold" id="booking-reset-btn" data-i18n="close">關閉</button>
+      </div>
+    </div>
+  </dialog>
+
+</body>
+</html>
