@@ -1,223 +1,215 @@
 import * as THREE from 'three';
-
-function createWoodTexture(baseHex = '#c59c6c', grainHex = '#9e7446') {
-  const c = document.createElement('canvas');
-  c.width = 256;
-  c.height = 256;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = baseHex;
-  ctx.fillRect(0, 0, 256, 256);
-  ctx.strokeStyle = grainHex;
-  ctx.globalAlpha = 0.22;
-  for (let i = 0; i < 64; i++) {
-    ctx.beginPath();
-    const y = (i / 64) * 256;
-    ctx.moveTo(0, y);
-    ctx.bezierCurveTo(85, y + Math.sin(i) * 4, 170, y - Math.cos(i) * 4, 256, y);
-    ctx.stroke();
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  return tex;
-}
-
-function createTatamiTexture() {
-  const c = document.createElement('canvas');
-  c.width = 256;
-  c.height = 256;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = '#d3cca8';
-  ctx.fillRect(0, 0, 256, 256);
-  ctx.fillStyle = '#c4bc96';
-  for (let y = 0; y < 256; y += 4) {
-    ctx.fillRect(0, y, 256, 1.5);
-  }
-  // Dark cloth borders
-  ctx.strokeStyle = '#5f6b54';
-  ctx.lineWidth = 8;
-  ctx.strokeRect(4, 4, 120, 248);
-  ctx.strokeRect(132, 4, 120, 248);
-  return new THREE.CanvasTexture(c);
-}
-
-function createConcreteTexture() {
-  const c = document.createElement('canvas');
-  c.width = 256;
-  c.height = 256;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = '#d8d3c9';
-  ctx.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 2400; i++) {
-    const shade = 195 + Math.floor(Math.random() * 30);
-    ctx.fillStyle = `rgb(${shade},${shade - 3},${shade - 8})`;
-    ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
-  }
-  ctx.strokeStyle = 'rgba(130,124,115,0.22)';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(0, 128);
-  ctx.lineTo(256, 128);
-  ctx.moveTo(128, 0);
-  ctx.lineTo(128, 256);
-  ctx.stroke();
-  return new THREE.CanvasTexture(c);
-}
+import { SCENE_ASSETS } from '../data/hotels.js';
 
 function createSteamTexture() {
   const c = document.createElement('canvas');
-  c.width = 64;
-  c.height = 64;
+  c.width = 96;
+  c.height = 96;
   const ctx = c.getContext('2d');
-  const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-  g.addColorStop(0, 'rgba(255, 255, 255, 0.55)');
-  g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  const g = ctx.createRadialGradient(48, 48, 0, 48, 48, 48);
+  g.addColorStop(0, 'rgba(255, 252, 245, 0.55)');
+  g.addColorStop(0.5, 'rgba(255, 250, 240, 0.2)');
+  g.addColorStop(1, 'rgba(255, 250, 240, 0)');
   ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 64, 64);
+  ctx.fillRect(0, 0, 96, 96);
   return new THREE.CanvasTexture(c);
 }
 
 export function createScene03Diorama({ container, onStateChange }) {
   const scene = new THREE.Scene();
-  const bgColor = new THREE.Color(0xefece6);
+  const bgColor = new THREE.Color(0xeae6de);
   scene.background = bgColor;
+  scene.fog = new THREE.FogExp2(0xeae6de, 0.022);
 
-  const camera = new THREE.PerspectiveCamera(31, container.clientWidth / container.clientHeight, 0.1, 80);
-  const targetSpherical = { theta: 0.72, phi: 1.04, radius: 12.2 };
-  const currentSpherical = { ...targetSpherical };
-  const targetLookAt = new THREE.Vector3(0.75, 0.25, 0);
-  const currentLookAt = targetLookAt.clone();
+  const camera = new THREE.PerspectiveCamera(34, container.clientWidth / container.clientHeight, 0.1, 100);
 
-  // Lighting rig for Day / Dusk / Night transitions
-  const hemiLight = new THREE.HemisphereLight(0xfffaf0, 0xb8afa3, 1.05);
+  // Camera starts at an architectural 3/4 view showcasing the unfolded 3D room + Yilan panorama,
+  // and can smoothly rotate up to 2D Top-Down Blueprint (phi ~ 0.06) or down into the suite!
+  const targetSpherical = { theta: 0.42, phi: 1.06, radius: 9.8 };
+  const currentSpherical = { theta: 0.0, phi: 0.22, radius: 10.8 }; // Graceful opening rotation from floor plan -> 3D room!
+  const targetLookAt = new THREE.Vector3(0.55, 0.55, 0.15);
+  const currentLookAt = new THREE.Vector3(0.4, 0.0, 0.0);
+
+  // Unfold factor: 0 = flat 2D architectural floor plan, 1 = full extruded 3D room + panoramic view
+  let targetUnfold = 1.0;
+  let currentUnfold = 0.05;
+  let manualUnfoldLock = false;
+
+  // Lighting rig
+  const hemiLight = new THREE.HemisphereLight(0xfffaf2, 0xb8ad9c, 1.1);
   scene.add(hemiLight);
 
-  const sunLight = new THREE.DirectionalLight(0xfff4e0, 1.9);
-  sunLight.position.set(7, 11, 6);
+  const sunLight = new THREE.DirectionalLight(0xfff2dc, 1.85);
+  sunLight.position.set(6, 10, 7);
   sunLight.castShadow = true;
   sunLight.shadow.mapSize.set(1024, 1024);
-  sunLight.shadow.camera.near = 2;
-  sunLight.shadow.camera.far = 25;
   sunLight.shadow.camera.left = -5;
   sunLight.shadow.camera.right = 5;
   sunLight.shadow.camera.top = 5;
   sunLight.shadow.camera.bottom = -5;
-  sunLight.shadow.bias = -0.001;
+  sunLight.shadow.bias = -0.0008;
   scene.add(sunLight);
 
-  const warmSuiteLight = new THREE.PointLight(0xffb463, 0.6, 6.5, 1.6);
-  warmSuiteLight.position.set(0.7, 1.95, -0.35);
-  scene.add(warmSuiteLight);
+  const interiorWarmLight = new THREE.PointLight(0xffbd70, 0.85, 8.5, 1.5);
+  interiorWarmLight.position.set(0.5, 1.65, -0.4);
+  scene.add(interiorWarmLight);
 
-  const atriumSpot = new THREE.PointLight(0xffd296, 0.75, 6.0, 1.5);
-  atriumSpot.position.set(0.35, 0.35, 0.25);
-  scene.add(atriumSpot);
+  const onsenGlowLight = new THREE.PointLight(0x7be0d6, 0.45, 4.5, 1.6);
+  onsenGlowLight.position.set(-1.35, 0.75, 0.85);
+  scene.add(onsenGlowLight);
 
-  const poolGlowLight = new THREE.PointLight(0x6dd5c7, 0.45, 3.8, 1.7);
-  poolGlowLight.position.set(-1.1, 1.35, -0.8);
-  scene.add(poolGlowLight);
+  // Load high-resolution architectural textures
+  const texLoader = new THREE.TextureLoader();
+  texLoader.setCrossOrigin('anonymous');
 
-  // Studio floor shadow catcher
-  const shadowFloor = new THREE.Mesh(
-    new THREE.PlaneGeometry(26, 26),
-    new THREE.ShadowMaterial({ opacity: 0.16 })
+  const floorplanTex = texLoader.load(SCENE_ASSETS.suiteFloorplan);
+  floorplanTex.colorSpace = THREE.SRGBColorSpace;
+  floorplanTex.anisotropy = 8;
+
+  const wallHinokiTex = texLoader.load(SCENE_ASSETS.roomWallHinoki);
+  wallHinokiTex.colorSpace = THREE.SRGBColorSpace;
+  wallHinokiTex.anisotropy = 8;
+
+  const yilanViewTex = texLoader.load(SCENE_ASSETS.windowViewYilan);
+  yilanViewTex.colorSpace = THREE.SRGBColorSpace;
+  yilanViewTex.anisotropy = 8;
+
+  // === 1. ARCHITECTURAL FLOOR PLAN BASE SLAB ===
+  const suiteGroup = new THREE.Group();
+  scene.add(suiteGroup);
+
+  // Thick drafting plinth with crisp top-down rendered floor plan
+  const slabSize = 6.2;
+  const slabSideMat = new THREE.MeshStandardMaterial({ color: 0xd8d1c5, roughness: 0.85 });
+  const slabTopMat = new THREE.MeshStandardMaterial({
+    map: floorplanTex,
+    roughness: 0.72,
+    metalness: 0.04,
+  });
+  const slabMats = [slabSideMat, slabSideMat, slabTopMat, slabSideMat, slabSideMat, slabSideMat];
+  const floorSlab = new THREE.Mesh(new THREE.BoxGeometry(slabSize, 0.16, slabSize), slabMats);
+  floorSlab.position.y = -0.08;
+  floorSlab.receiveShadow = true;
+  floorSlab.castShadow = true;
+  suiteGroup.add(floorSlab);
+
+  // Subtle brass frame around the architectural blueprint slab
+  const brassMat = new THREE.MeshStandardMaterial({ color: 0xb69358, roughness: 0.34, metalness: 0.75 });
+  const frameEdgeGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(slabSize + 0.04, 0.17, slabSize + 0.04));
+  const frameEdge = new THREE.LineSegments(
+    frameEdgeGeo,
+    new THREE.LineBasicMaterial({ color: 0xb8965c, transparent: true, opacity: 0.65 })
   );
-  shadowFloor.rotation.x = -Math.PI / 2;
-  shadowFloor.position.y = -1.25;
-  shadowFloor.receiveShadow = true;
-  scene.add(shadowFloor);
+  frameEdge.position.y = -0.08;
+  suiteGroup.add(frameEdge);
 
-  // Shared materials
-  const woodTex = createWoodTexture();
-  const darkWoodTex = createWoodTexture('#7b5737', '#583b22');
-  const tatamiTex = createTatamiTexture();
-  const concreteTex = createConcreteTexture();
+  // === 2. EXTRUDING PHOTOREALISTIC 3D ARCHITECTURAL WALLS (ALIGNED TO FLOOR PLAN) ===
+  const wallsGroup = new THREE.Group();
+  suiteGroup.add(wallsGroup);
 
-  const matConcrete = new THREE.MeshStandardMaterial({ map: concreteTex, roughness: 0.85, metalness: 0.04 });
-  const matPlaster = new THREE.MeshStandardMaterial({ color: 0xf4efe6, roughness: 0.88 });
-  const matHinoki = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.58, metalness: 0.05 });
-  const matDarkOak = new THREE.MeshStandardMaterial({ map: darkWoodTex, roughness: 0.52 });
-  const matStone = new THREE.MeshStandardMaterial({ color: 0x52575a, roughness: 0.68 });
-  const matTatami = new THREE.MeshStandardMaterial({ map: tatamiTex, roughness: 0.92 });
-  const matBronze = new THREE.MeshStandardMaterial({ color: 0x9c7b4f, roughness: 0.35, metalness: 0.72 });
-  const matGlass = new THREE.MeshPhysicalMaterial({
-    color: 0xdff2f2,
-    transparent: true,
-    opacity: 0.28,
-    roughness: 0.08,
-    metalness: 0.1,
+  const wallHeight = 2.05;
+  const darkWallCapMat = new THREE.MeshStandardMaterial({ color: 0x35312c, roughness: 0.78 });
+  const exteriorWallMat = new THREE.MeshStandardMaterial({ color: 0xe4ddd2, roughness: 0.88 });
+  const hinokiWallMat = new THREE.MeshStandardMaterial({
+    map: wallHinokiTex,
+    roughness: 0.62,
+    metalness: 0.04,
   });
-  const matShoji = new THREE.MeshStandardMaterial({
-    color: 0xfff8e6,
-    emissive: 0xffc67c,
-    emissiveIntensity: 0.18,
-    roughness: 0.9,
-  });
-  const matFoliage = new THREE.MeshStandardMaterial({ color: 0x526e4e, roughness: 0.85 });
 
-  const model = new THREE.Group();
-  scene.add(model);
-
-  const addBox = (w, h, d, mat, x, y, z, parent = model) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-    m.position.set(x, y, z);
+  // Helper to create a realistic architectural wall with dark cutaway top cap & interior elevation texture
+  function buildWall(width, depth, x, z, rotY = 0, interiorFace = 'front') {
+    const g = new THREE.Group();
+    const mats = [
+      exteriorWallMat,
+      exteriorWallMat,
+      darkWallCapMat, // Crisp architectural cutaway top edge matching floor plan!
+      exteriorWallMat,
+      interiorFace === 'front' ? hinokiWallMat : exteriorWallMat,
+      interiorFace === 'back' ? hinokiWallMat : exteriorWallMat,
+    ];
+    const m = new THREE.Mesh(new THREE.BoxGeometry(width, wallHeight, depth), mats);
+    m.position.y = wallHeight / 2;
     m.castShadow = true;
     m.receiveShadow = true;
-    parent.add(m);
-    return m;
-  };
-
-  // === BASE & LOWER FLOOR: ART GALLERY ATRIUM ===
-  addBox(4.4, 0.2, 4.4, matConcrete, 0, -1.12, 0); // Base plinth
-  addBox(4.2, 0.06, 4.2, matPlaster, 0, -0.99, 0); // Travertine floor
-
-  // Back L-shaped architectural walls (lower + upper height)
-  addBox(4.4, 3.6, 0.18, matConcrete, 0, 0.72, -2.11); // Back wall (-Z)
-  addBox(0.18, 3.6, 4.4, matConcrete, -2.11, 0.72, 0); // Left wall (-X)
-
-  // Mid floor slab with open atrium skylight cutout
-  addBox(4.3, 0.2, 2.5, matConcrete, 0, 0.78, -0.88);
-  addBox(2.05, 0.2, 1.85, matConcrete, -1.12, 0.78, 1.2);
-  addBox(1.8, 0.2, 0.45, matConcrete, 1.2, 0.78, 1.9);
-
-  // Structural oak columns on ground floor
-  addBox(0.24, 1.75, 0.24, matHinoki, 1.85, -0.1, 1.85);
-  addBox(0.24, 1.75, 0.24, matHinoki, 1.85, -0.1, 0.1);
-  addBox(0.24, 1.75, 0.24, matHinoki, -0.25, -0.1, 1.85);
-
-  // Sculptural ribbon artwork in Art Atrium
-  addBox(0.75, 0.48, 0.75, matPlaster, 0.35, -0.72, 0.45);
-  const sculpture = new THREE.Mesh(
-    new THREE.TorusKnotGeometry(0.28, 0.09, 96, 16, 2, 3),
-    new THREE.MeshStandardMaterial({ color: 0xe6dfd3, roughness: 0.38, metalness: 0.12 })
-  );
-  sculpture.position.set(0.35, -0.05, 0.45);
-  sculpture.castShadow = true;
-  model.add(sculpture);
-
-  // Framed paintings on gallery back wall
-  const artColors = [0xc9a36b, 0x5c7265, 0xb26a4b];
-  artColors.forEach((col, i) => {
-    const ax = -0.3 + i * 0.92;
-    addBox(0.68, 0.82, 0.04, matDarkOak, ax, -0.08, -1.99);
-    addBox(0.58, 0.72, 0.05, new THREE.MeshStandardMaterial({ color: col, roughness: 0.7 }), ax, -0.08, -1.975);
-  });
-
-  // Architectural floating staircase on left-front ascending to upper floor
-  for (let i = 0; i < 10; i++) {
-    addBox(0.75, 0.06, 0.22, matHinoki, -1.55, -0.82 + i * 0.165, 1.45 - i * 0.21);
+    g.add(m);
+    g.position.set(x, 0, z);
+    g.rotation.y = rotY;
+    wallsGroup.add(g);
+    return g;
   }
 
-  // === UPPER FLOOR: HINOKI ONSEN & TATAMI SUITE ===
-  // Hinoki hot-spring tub (left rear)
-  addBox(1.8, 0.52, 1.65, matHinoki, -1.05, 1.14, -1.12);
-  addBox(1.52, 0.46, 1.38, matStone, -1.05, 1.18, -1.12);
+  // Exact alignment with suite_floorplan.webp walls (normalized to slabSize = 6.2 -> -3.1..+3.1):
+  // Rear exterior wall (top of floor plan, -Z)
+  buildWall(4.36, 0.14, 0.25, -2.06, 0, 'front');
+  // Right exterior wall (+X, facing inward toward bedroom & tatami salon)
+  buildWall(4.12, 0.14, 2.38, -0.06, -Math.PI / 2, 'front');
+  // Left rear bath/shower enclosure wall (-X)
+  buildWall(2.85, 0.14, -2.42, 0.36, Math.PI / 2, 'front');
+  // Interior partition between rear bedroom corridor and tatami tea salon (subtle wooden screen)
+  const shojiMat = new THREE.MeshStandardMaterial({
+    color: 0xfdf5e6,
+    emissive: 0xffc978,
+    emissiveIntensity: 0.22,
+    roughness: 0.85,
+  });
+  const divider = new THREE.Mesh(new THREE.BoxGeometry(2.35, wallHeight * 0.92, 0.08), [
+    darkWallCapMat, darkWallCapMat, darkWallCapMat, darkWallCapMat, shojiMat, shojiMat,
+  ]);
+  divider.position.set(1.18, (wallHeight * 0.92) / 2, -0.35);
+  divider.castShadow = true;
+  wallsGroup.add(divider);
 
-  // Animated thermal water surface
+  // Subtle warm architectural cove light strips along top interior edge
+  const coveMat = new THREE.MeshBasicMaterial({ color: 0xffe2ad });
+  const coveRear = new THREE.Mesh(new THREE.BoxGeometry(4.1, 0.035, 0.04), coveMat);
+  coveRear.position.set(0.25, wallHeight - 0.12, -1.97);
+  const coveRight = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.035, 3.85), coveMat);
+  coveRight.position.set(2.29, wallHeight - 0.12, -0.06);
+  wallsGroup.add(coveRear, coveRight);
+
+  // === 3. FLOOR-TO-CEILING PANORAMIC GLASS SLIDING DOORS & BALCONY RAILING (+Z) ===
+  const glassMat = new THREE.MeshPhysicalMaterial({
+    color: 0xe6f4f5,
+    transparent: true,
+    opacity: 0.2,
+    roughness: 0.06,
+    metalness: 0.12,
+    side: THREE.DoubleSide,
+  });
+  const mullionMat = new THREE.MeshStandardMaterial({ color: 0x3b352f, roughness: 0.4, metalness: 0.6 });
+
+  // Sliding glass wall separating tatami/onsen from front timber balcony (+Z = 1.62)
+  const glassFacade = new THREE.Mesh(new THREE.PlaneGeometry(4.2, wallHeight * 0.94), glassMat);
+  glassFacade.position.set(0.25, (wallHeight * 0.94) / 2, 1.62);
+  wallsGroup.add(glassFacade);
+
+  // Top beam & vertical bronze mullions
+  const topBeam = new THREE.Mesh(new THREE.BoxGeometry(4.36, 0.08, 0.1), mullionMat);
+  topBeam.position.set(0.25, wallHeight * 0.96, 1.62);
+  wallsGroup.add(topBeam);
+
+  [-1.85, -0.42, 0.85, 2.34].forEach((mx) => {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.055, wallHeight * 0.96, 0.07), mullionMat);
+    post.position.set(mx, (wallHeight * 0.96) / 2, 1.62);
+    post.castShadow = true;
+    wallsGroup.add(post);
+  });
+
+  // Balcony glass balustrade along the front edge (+Z = 2.42) looking out at Yilan mountains
+  const balGlass = new THREE.Mesh(new THREE.PlaneGeometry(4.3, 0.62), glassMat);
+  balGlass.position.set(0.25, 0.34, 2.42);
+  const balRail = new THREE.Mesh(new THREE.BoxGeometry(4.36, 0.045, 0.06), brassMat);
+  balRail.position.set(0.25, 0.66, 2.42);
+  wallsGroup.add(balGlass, balRail);
+
+  // === 4. ANIMATED STEAMING THERMAL ONSEN WATER OVER THE STONE BATH ON FLOOR PLAN ===
+  // Bath sits in bottom-left of floor plan: x ~ -1.35, z ~ 0.85
   const waterMat = new THREE.ShaderMaterial({
     transparent: true,
     uniforms: {
       uTime: { value: 0 },
       uNight: { value: 0 },
+      uOpacity: { value: 0.78 },
     },
     vertexShader: `
       varying vec2 vUv;
@@ -229,115 +221,152 @@ export function createScene03Diorama({ container, onStateChange }) {
     fragmentShader: `
       uniform float uTime;
       uniform float uNight;
+      uniform float uOpacity;
       varying vec2 vUv;
       void main() {
-        float w1 = sin(vUv.x * 16.0 + uTime * 1.8) * cos(vUv.y * 14.0 - uTime * 1.4);
-        float w2 = sin((vUv.x + vUv.y) * 22.0 - uTime * 2.2);
-        float caustic = smoothstep(0.25, 0.95, 0.5 + 0.35 * w1 + 0.2 * w2);
-        vec3 dayWater = vec3(0.42, 0.67, 0.64);
-        vec3 nightWater = vec3(0.22, 0.62, 0.60);
-        vec3 col = mix(dayWater, nightWater, uNight) + vec3(0.22, 0.28, 0.24) * caustic;
-        gl_FragColor = vec4(col, 0.88);
+        float w1 = sin(vUv.x * 18.0 + uTime * 1.7) * cos(vUv.y * 16.0 - uTime * 1.3);
+        float w2 = sin((vUv.x - vUv.y) * 24.0 + uTime * 2.1);
+        float caustic = smoothstep(0.3, 0.95, 0.5 + 0.35 * w1 + 0.2 * w2);
+        vec3 colDay = vec3(0.42, 0.72, 0.70);
+        vec3 colNight = vec3(0.25, 0.68, 0.66);
+        vec3 col = mix(colDay, colNight, uNight) + vec3(0.25, 0.30, 0.26) * caustic;
+        float edgeFade = smoothstep(0.0, 0.14, vUv.x) * smoothstep(1.0, 0.86, vUv.x) *
+                         smoothstep(0.0, 0.14, vUv.y) * smoothstep(1.0, 0.86, vUv.y);
+        gl_FragColor = vec4(col, edgeFade * uOpacity);
       }
     `,
   });
-  const waterMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 1.28), waterMat);
+  const waterMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.18, 1.32), waterMat);
   waterMesh.rotation.x = -Math.PI / 2;
-  waterMesh.position.set(-1.05, 1.42, -1.12);
-  model.add(waterMesh);
+  waterMesh.position.set(-1.32, 0.03, 0.86);
+  suiteGroup.add(waterMesh);
 
-  // Hinoki spout
-  addBox(0.18, 0.14, 0.34, matHinoki, -1.85, 1.56, -1.12);
-
-  // Hinoki vertical louver divider screen
-  for (let i = 0; i < 11; i++) {
-    addBox(0.035, 1.48, 0.08, matHinoki, -0.05, 1.62, -1.9 + i * 0.155);
-  }
-
-  // Tatami suite platform (upper right)
-  addBox(1.95, 0.12, 2.05, matTatami, 1.02, 0.94, -0.95);
-  // Low tea table & cushions
-  addBox(0.75, 0.24, 0.52, matDarkOak, 1.02, 1.12, -0.82);
-  const teapot = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 12), matStone);
-  teapot.position.set(1.02, 1.3, -0.82);
-  model.add(teapot);
-  // Glowing shoji back panel
-  addBox(1.5, 1.35, 0.05, matShoji, 1.05, 1.68, -1.98);
-  // Minimalist bed & warm lantern
-  addBox(1.15, 0.2, 0.85, matPlaster, 1.25, 1.1, -1.52);
-  addBox(0.32, 0.1, 0.18, matConcrete, 1.55, 1.24, -1.78);
-  addBox(0.32, 0.1, 0.18, matConcrete, 1.02, 1.24, -1.78);
-
-  // Balcony glass partition & terrace lounge
-  const glassWall = new THREE.Mesh(new THREE.BoxGeometry(1.95, 1.3, 0.04), matGlass);
-  glassWall.position.set(1.02, 1.55, 0.18);
-  model.add(glassWall);
-  addBox(1.95, 0.06, 0.06, matDarkOak, 1.02, 2.2, 0.18);
-
-  // Balcony parapet & greenery planters
-  addBox(1.9, 0.42, 0.12, matConcrete, 1.15, 1.08, 2.02);
-  const planter = addBox(0.45, 0.28, 0.45, matStone, 1.78, 1.04, 1.55);
-  for (let i = 0; i < 4; i++) {
-    const bush = new THREE.Mesh(new THREE.DodecahedronGeometry(0.18 + i * 0.02, 1), matFoliage);
-    bush.position.set(1.75 + (i % 2) * 0.12 - 0.06, 1.34 + Math.floor(i / 2) * 0.12, 1.55 + (i % 2) * 0.08);
-    bush.castShadow = true;
-    model.add(bush);
-  }
-  // Bonsai near bath
-  addBox(0.32, 0.12, 0.24, matStone, -0.35, 0.94, 0.22);
-  const bonsai = new THREE.Mesh(new THREE.DodecahedronGeometry(0.19, 1), matFoliage);
-  bonsai.scale.set(1.3, 0.7, 1.1);
-  bonsai.position.set(-0.35, 1.22, 0.22);
-  model.add(bonsai);
-
-  // Rising onsen steam particles
-  const steamCount = 28;
-  const steamPositions = new Float32Array(steamCount * 3);
-  const steamPhases = new Float32Array(steamCount);
+  // Rising thermal steam wisps
+  const steamCount = 26;
+  const steamPos = new Float32Array(steamCount * 3);
+  const steamSeeds = new Float32Array(steamCount);
   for (let i = 0; i < steamCount; i++) {
-    steamPositions[i * 3] = -1.05 + (Math.random() - 0.5) * 1.1;
-    steamPositions[i * 3 + 1] = 1.48 + Math.random() * 0.9;
-    steamPositions[i * 3 + 2] = -1.12 + (Math.random() - 0.5) * 0.95;
-    steamPhases[i] = Math.random() * Math.PI * 2;
+    steamPos[i * 3] = -1.32 + (Math.random() - 0.5) * 0.9;
+    steamPos[i * 3 + 1] = 0.08 + Math.random() * 1.3;
+    steamPos[i * 3 + 2] = 0.86 + (Math.random() - 0.5) * 1.0;
+    steamSeeds[i] = Math.random() * Math.PI * 2;
   }
   const steamGeo = new THREE.BufferGeometry();
-  steamGeo.setAttribute('position', new THREE.BufferAttribute(steamPositions, 3));
+  steamGeo.setAttribute('position', new THREE.BufferAttribute(steamPos, 3));
   const steamTex = createSteamTexture();
   const steamMat = new THREE.PointsMaterial({
     map: steamTex,
-    size: 0.42,
+    size: 0.52,
     transparent: true,
-    opacity: 0.42,
+    opacity: 0.38,
     depthWrite: false,
   });
   const steamPoints = new THREE.Points(steamGeo, steamMat);
-  model.add(steamPoints);
+  suiteGroup.add(steamPoints);
 
-  // 3D Hotspots
+  // === 5. SWEEPING CURVED PANORAMIC EXTERIOR WINDOW SCENERY (窗外蘭陽山海景色) ===
+  // Curved cylindrical horizon backdrop wrapping around the balcony (+Z & -X/+X)
+  const panoRadius = 11.5;
+  const panoHeight = 7.4;
+  const panoGeo = new THREE.CylinderGeometry(
+    panoRadius,
+    panoRadius,
+    panoHeight,
+    72,
+    1,
+    true,
+    Math.PI * 0.56,
+    Math.PI * 0.92
+  );
+  const panoMat = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    transparent: true,
+    depthWrite: false,
+    uniforms: {
+      uMap: { value: yilanViewTex },
+      uTime: { value: 0 },
+      uUnfold: { value: 0 },
+      uTint: { value: new THREE.Color(0xffffff) },
+      uNight: { value: 0 },
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform sampler2D uMap;
+      uniform float uTime;
+      uniform float uUnfold;
+      uniform vec3 uTint;
+      uniform float uNight;
+      varying vec2 vUv;
+
+      void main() {
+        // Flip horizontal so landscape reads naturally from inside looking out
+        vec2 uv = vec2(1.0 - vUv.x, vUv.y);
+        vec3 tex = texture2D(uMap, uv).rgb;
+        vec3 col = tex * uTint;
+
+        // Starry night & warm distant Lanyang town lights in Night mode
+        if (uNight > 0.05) {
+          float lum = dot(tex, vec3(0.299, 0.587, 0.114));
+          vec3 nightSky = vec3(0.06, 0.10, 0.20) * (0.4 + 0.8 * lum);
+          // Warm amber valley lights along middle plain band
+          float plainBand = smoothstep(0.28, 0.45, uv.y) * smoothstep(0.68, 0.48, uv.y);
+          float sparkle = smoothstep(0.62, 0.92, sin(uv.x * 180.0) * cos(uv.y * 120.0));
+          nightSky += vec3(1.0, 0.76, 0.42) * plainBand * sparkle * 0.45;
+          col = mix(col, nightSky, uNight * 0.82);
+        }
+
+        // Soft drifting valley mist band
+        float mist = 0.06 * sin(uv.x * 14.0 + uTime * 0.18) * smoothstep(0.2, 0.55, uv.y) * smoothstep(0.85, 0.45, uv.y);
+        col += vec3(mist) * (1.0 - uNight * 0.7);
+
+        // Soft fade on left, right, top, bottom edges so panorama blends effortlessly into studio atmosphere
+        float fadeX = smoothstep(0.0, 0.14, vUv.x) * smoothstep(1.0, 0.86, vUv.x);
+        float fadeY = smoothstep(0.0, 0.18, vUv.y) * smoothstep(1.0, 0.82, vUv.y);
+        float alpha = fadeX * fadeY * smoothstep(0.15, 0.85, uUnfold) * 0.96;
+        gl_FragColor = vec4(col, alpha);
+      }
+    `,
+  });
+  const panoBackdrop = new THREE.Mesh(panoGeo, panoMat);
+  panoBackdrop.position.set(0.2, 1.85, 0.8);
+  // Rotate so the curved panorama faces directly across the front balcony (+Z)
+  panoBackdrop.rotation.y = Math.PI;
+  scene.add(panoBackdrop);
+
+  // === 6. INTERACTIVE 3D ROOM HOTSPOTS ===
   const HOTSPOTS = [
     {
       id: 'onsen',
-      pos: new THREE.Vector3(-1.05, 1.62, -1.12),
-      cam: { theta: 0.55, phi: 0.96, radius: 8.4 },
-      look: new THREE.Vector3(-0.7, 1.1, -0.7),
-      zh: { tag: '01 檜木湯池', title: '42°C 景觀白磺檜木風呂', desc: '嚴選台灣檜木格柵引進自然山風與柔光，結合原石湯池與恆溫美人泉水，獨享不被打擾的私密湯浴。' },
-      en: { tag: '01 HINOKI ONSEN', title: '42°C Geothermal Hinoki Bath', desc: 'Hand-joined Taiwanese cypress louvers filter daylight across a sunken volcanic stone bath fed by natural thermal springs.' },
-    },
-    {
-      id: 'atrium',
-      pos: new THREE.Vector3(0.35, 0.05, 0.45),
-      cam: { theta: 0.95, phi: 1.22, radius: 8.6 },
-      look: new THREE.Vector3(0.2, -0.1, 0.2),
-      zh: { tag: '02 藝術中庭', title: '旅店中的當代美術館', desc: '挑高雙層中庭以清水模與溫潤木質交織，每季邀請藝術家策展雕塑與畫作，讓旅途漫步皆是美學對話。' },
-      en: { tag: '02 ART ATRIUM', title: 'Gallery Within the Hotel', desc: 'A double-height concrete and warm oak atrium hosting seasonal contemporary sculptures and curated Taiwanese artworks.' },
+      pos: new THREE.Vector3(-1.32, 0.55, 0.86),
+      cam: { theta: 0.62, phi: 1.05, radius: 7.8 },
+      look: new THREE.Vector3(-0.7, 0.55, 0.65),
+      unfold: 1,
+      zh: { tag: '01 景觀湯池', title: '火山岩美人湯與山景露台', desc: '從平面圖原寸展開的降板原石溫泉池，引進礁溪 42°C 碳酸氫鈉泉，泡湯同時直望窗外雲霧山谷。' },
+      en: { tag: '01 ONSEN BATH', title: 'Volcanic Stone Thermal Bath', desc: 'Sunken natural stone soaking bath rising from the blueprint, overlooking misty Yilan valleys.' },
     },
     {
       id: 'tatami',
-      pos: new THREE.Vector3(1.02, 1.48, -0.82),
-      cam: { theta: -0.35, phi: 1.02, radius: 8.5 },
-      look: new THREE.Vector3(0.7, 1.05, -0.5),
-      zh: { tag: '03 和室套房', title: '皇家和洋茶席景觀套房', desc: '112 平方公尺寬敞尺度，融合手織榻榻米茶席、障子光屏與綠意露台，展現老爺雋永的款待日常。' },
-      en: { tag: '03 TATAMI SUITE', title: 'Royal Atrium Tatami Suite', desc: '112 m² architectural retreat pairing woven tatami tea seating, softly lit shoji panels, and a landscaped terrace.' },
+      pos: new THREE.Vector3(0.95, 0.65, 0.68),
+      cam: { theta: 0.15, phi: 1.08, radius: 8.1 },
+      look: new THREE.Vector3(0.75, 0.6, 0.35),
+      unfold: 1,
+      zh: { tag: '02 和室茶席', title: '檜木格柵與手織榻榻米', desc: '自然台灣檜木立面牆與柔和間接光帶，圍塑出可品茗賞景的靜謐和洋起居空間。' },
+      en: { tag: '02 TATAMI SALON', title: 'Hinoki Louvers & Tea Salon', desc: 'Hand-woven tatami tea room framed by warm Taiwanese cypress louvers and glowing shoji screens.' },
+    },
+    {
+      id: 'window',
+      pos: new THREE.Vector3(0.35, 1.05, 2.38),
+      cam: { theta: 0.04, phi: 1.32, radius: 6.4 },
+      look: new THREE.Vector3(0.25, 0.95, 3.8),
+      unfold: 1,
+      zh: { tag: '03 窗外山海', title: '蘭陽平原與龜山島全景視野', desc: '推開全景落地玻璃門步上木質露台，將蘭陽平原、層疊山嵐與太平洋龜山島一次收進眼底。' },
+      en: { tag: '03 WINDOW VISTA', title: 'Lanyang Plain & Pacific Horizon', desc: 'Step onto the timber balcony framing sweeping views of misty mountains and Guishan Island.' },
     },
   ];
 
@@ -346,7 +375,6 @@ export function createScene03Diorama({ container, onStateChange }) {
   container.appendChild(labelLayer);
 
   let currentLang = 'zh';
-  let activeSpotId = 'onsen';
   const spotEls = HOTSPOTS.map((sp) => {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -361,8 +389,9 @@ export function createScene03Diorama({ container, onStateChange }) {
   });
 
   function selectSpot(id) {
-    activeSpotId = id;
     const found = HOTSPOTS.find((s) => s.id === id) || HOTSPOTS[0];
+    manualUnfoldLock = false;
+    targetUnfold = found.unfold;
     targetSpherical.theta = found.cam.theta;
     targetSpherical.phi = found.cam.phi;
     targetSpherical.radius = found.cam.radius;
@@ -371,50 +400,51 @@ export function createScene03Diorama({ container, onStateChange }) {
     onStateChange?.({ type: 'dioramaSpot', spot: found });
   }
 
-  // Day / Dusk / Night presets
+  // Lighting modes: Day / Dusk / Night
   const LIGHT_MODES = {
     day: {
-      bg: new THREE.Color(0xefece6),
-      sunColor: new THREE.Color(0xfff4e0),
-      sunInt: 1.95,
-      sunPos: new THREE.Vector3(7, 11, 6),
-      hemiInt: 1.05,
-      suiteInt: 0.4,
-      atriumInt: 0.55,
-      poolInt: 0.35,
-      shojiInt: 0.15,
-      nightFactor: 0,
+      bg: new THREE.Color(0xeae6de),
+      sunColor: new THREE.Color(0xfff5e4),
+      sunInt: 1.9,
+      sunPos: new THREE.Vector3(6, 10, 7),
+      hemiInt: 1.12,
+      interiorInt: 0.75,
+      onsenInt: 0.4,
+      shojiInt: 0.2,
+      panoTint: new THREE.Color(0xffffff),
+      nightFactor: 0.0,
     },
     dusk: {
-      bg: new THREE.Color(0xdcc8b8),
-      sunColor: new THREE.Color(0xff9f5a),
+      bg: new THREE.Color(0xd9c2ad),
+      sunColor: new THREE.Color(0xffa45e),
       sunInt: 1.45,
-      sunPos: new THREE.Vector3(-8, 4.5, 5),
-      hemiInt: 0.72,
-      suiteInt: 1.7,
-      atriumInt: 1.6,
-      poolInt: 1.15,
+      sunPos: new THREE.Vector3(-7, 4.5, 6),
+      hemiInt: 0.78,
+      interiorInt: 1.75,
+      onsenInt: 1.15,
       shojiInt: 0.65,
-      nightFactor: 0.5,
+      panoTint: new THREE.Color(0xffcca0),
+      nightFactor: 0.35,
     },
     night: {
-      bg: new THREE.Color(0x161b26),
-      sunColor: new THREE.Color(0x6d89c7),
-      sunInt: 0.52,
-      sunPos: new THREE.Vector3(-4, 9, -6),
-      hemiInt: 0.34,
-      suiteInt: 3.1,
-      atriumInt: 2.8,
-      poolInt: 2.2,
-      shojiInt: 1.35,
+      bg: new THREE.Color(0x111724),
+      sunColor: new THREE.Color(0x6d8ec9),
+      sunInt: 0.45,
+      sunPos: new THREE.Vector3(-4, 9, -5),
+      hemiInt: 0.32,
+      interiorInt: 3.1,
+      onsenInt: 2.1,
+      shojiInt: 1.25,
+      panoTint: new THREE.Color(0x7d95ba),
       nightFactor: 1.0,
     },
   };
   let targetMode = LIGHT_MODES.day;
 
-  // Pointer orbit controls
+  // Interactive Orbit + Zoom
   let isDragging = false;
   let prevX = 0, prevY = 0;
+
   const onPointerDown = (e) => {
     if (e.target.closest('.diorama-pin')) return;
     isDragging = true;
@@ -427,12 +457,17 @@ export function createScene03Diorama({ container, onStateChange }) {
     const dy = e.clientY - prevY;
     prevX = e.clientX;
     prevY = e.clientY;
-    targetSpherical.theta -= dx * 0.0065;
-    targetSpherical.phi = Math.max(0.55, Math.min(1.38, targetSpherical.phi - dy * 0.005));
+    targetSpherical.theta -= dx * 0.0062;
+    targetSpherical.phi = Math.max(0.06, Math.min(1.42, targetSpherical.phi - dy * 0.0052));
+    // Dynamically link camera pitch to 2D Floor Plan <-> 3D Room unfold if not locked
+    if (!manualUnfoldLock) {
+      targetUnfold = THREE.MathUtils.clamp((targetSpherical.phi - 0.14) / 0.52, 0, 1);
+      onStateChange?.({ type: 'dioramaUnfold', value: targetUnfold });
+    }
   };
   const onPointerUp = () => { isDragging = false; };
   const onWheel = (e) => {
-    targetSpherical.radius = Math.max(6.8, Math.min(14.0, targetSpherical.radius + e.deltaY * 0.004));
+    targetSpherical.radius = Math.max(5.5, Math.min(13.5, targetSpherical.radius + e.deltaY * 0.004));
   };
 
   container.addEventListener('pointerdown', onPointerDown);
@@ -441,8 +476,6 @@ export function createScene03Diorama({ container, onStateChange }) {
   container.addEventListener('wheel', onWheel, { passive: true });
 
   const projVec = new THREE.Vector3();
-
-  // Trigger initial spot card without zooming in too tightly on mount
   onStateChange?.({ type: 'dioramaSpot', spot: HOTSPOTS[0] });
   spotEls[0].el.classList.add('is-active');
 
@@ -459,14 +492,39 @@ export function createScene03Diorama({ container, onStateChange }) {
     setSubState(action, value) {
       if (action === 'setLighting' && LIGHT_MODES[value]) {
         targetMode = LIGHT_MODES[value];
-        container.dataset.dioramaLighting = value;
-      }
-      if (action === 'selectSpot') selectSpot(value);
-      if (action === 'resetDiorama') {
-        targetSpherical.theta = 0.72;
-        targetSpherical.phi = 1.04;
-        targetSpherical.radius = 12.2;
-        targetLookAt.set(0.75, 0.25, 0);
+      } else if (action === 'selectSpot') {
+        selectSpot(value);
+      } else if (action === 'setViewMode') {
+        manualUnfoldLock = false;
+        if (value === 'plan') {
+          // Flat 2D Architectural Floor Plan overhead view
+          targetUnfold = 0.0;
+          targetSpherical.theta = 0.0;
+          targetSpherical.phi = 0.07;
+          targetSpherical.radius = 10.6;
+          targetLookAt.set(0.55, 0.0, 0.0);
+        } else {
+          // Unfolded 3D Room + Panoramic Window View
+          targetUnfold = 1.0;
+          targetSpherical.theta = 0.42;
+          targetSpherical.phi = 1.06;
+          targetSpherical.radius = 9.8;
+          targetLookAt.set(0.55, 0.55, 0.15);
+        }
+        onStateChange?.({ type: 'dioramaUnfold', value: targetUnfold });
+      } else if (action === 'setUnfoldSlider') {
+        manualUnfoldLock = true;
+        targetUnfold = Number(value);
+        targetSpherical.phi = THREE.MathUtils.lerp(0.08, 1.12, targetUnfold);
+        targetSpherical.theta = THREE.MathUtils.lerp(0.0, 0.42, targetUnfold);
+      } else if (action === 'resetDiorama') {
+        manualUnfoldLock = false;
+        targetUnfold = 1.0;
+        targetSpherical.theta = 0.42;
+        targetSpherical.phi = 1.06;
+        targetSpherical.radius = 9.8;
+        targetLookAt.set(0.55, 0.55, 0.15);
+        onStateChange?.({ type: 'dioramaUnfold', value: targetUnfold });
       }
     },
     resize(w, h) {
@@ -475,11 +533,23 @@ export function createScene03Diorama({ container, onStateChange }) {
     },
     update(dt, elapsed, motionScale) {
       waterMat.uniforms.uTime.value = elapsed * (0.2 + 0.8 * motionScale);
-      if (!isDragging) {
-        targetSpherical.theta += dt * 0.08 * motionScale;
+      panoMat.uniforms.uTime.value = elapsed * (0.2 + 0.8 * motionScale);
+
+      // Smoothly interpolate floor-plan-to-3D extrusion
+      currentUnfold += (targetUnfold - currentUnfold) * Math.min(1, dt * 4.5);
+      const u = Math.max(0.001, currentUnfold);
+      wallsGroup.scale.y = u;
+      wallsGroup.visible = currentUnfold > 0.01;
+      panoMat.uniforms.uUnfold.value = currentUnfold;
+      panoBackdrop.visible = currentUnfold > 0.08;
+      steamMat.opacity = 0.38 * currentUnfold;
+
+      // Gentle breathing orbit when in 3D view & not dragging
+      if (!isDragging && currentUnfold > 0.4) {
+        targetSpherical.theta += Math.sin(elapsed * 0.25) * dt * 0.03 * motionScale;
       }
 
-      const lf = Math.min(1, dt * 4.2);
+      const lf = Math.min(1, dt * 4.0);
       currentSpherical.theta += (targetSpherical.theta - currentSpherical.theta) * lf;
       currentSpherical.phi += (targetSpherical.phi - currentSpherical.phi) * lf;
       currentSpherical.radius += (targetSpherical.radius - currentSpherical.radius) * lf;
@@ -492,35 +562,36 @@ export function createScene03Diorama({ container, onStateChange }) {
       );
       camera.lookAt(currentLookAt);
 
-      // Smooth lighting transitions
+      // Lighting transitions
       const lt = Math.min(1, dt * 3.0);
       bgColor.lerp(targetMode.bg, lt);
+      scene.fog.color.copy(bgColor);
       sunLight.color.lerp(targetMode.sunColor, lt);
       sunLight.intensity += (targetMode.sunInt - sunLight.intensity) * lt;
       sunLight.position.lerp(targetMode.sunPos, lt);
       hemiLight.intensity += (targetMode.hemiInt - hemiLight.intensity) * lt;
-      warmSuiteLight.intensity += (targetMode.suiteInt - warmSuiteLight.intensity) * lt;
-      atriumSpot.intensity += (targetMode.atriumInt - atriumSpot.intensity) * lt;
-      poolGlowLight.intensity += (targetMode.poolInt - poolGlowLight.intensity) * lt;
-      matShoji.emissiveIntensity += (targetMode.shojiInt - matShoji.emissiveIntensity) * lt;
-      waterMat.uniforms.uNight.value += (targetMode.nightFactor - waterMat.uniforms.uNight.value) * lt;
+      interiorWarmLight.intensity += (targetMode.interiorInt - interiorWarmLight.intensity) * lt;
+      onsenGlowLight.intensity += (targetMode.onsenInt - onsenGlowLight.intensity) * lt;
+      shojiMat.emissiveIntensity += (targetMode.shojiInt - shojiMat.emissiveIntensity) * lt;
+      panoMat.uniforms.uTint.value.lerp(targetMode.panoTint, lt);
+      panoMat.uniforms.uNight.value += (targetMode.nightFactor - panoMat.uniforms.uNight.value) * lt;
+      waterMat.uniforms.uNight.value = panoMat.uniforms.uNight.value;
 
-      // Subtle sculpture rotation & rising steam
-      sculpture.rotation.y += dt * 0.25 * motionScale;
+      // Steam drift
       const spAttr = steamGeo.attributes.position;
       for (let i = 0; i < steamCount; i++) {
-        let y = spAttr.getY(i) + dt * 0.24 * motionScale;
-        if (y > 2.45) y = 1.46;
+        let y = spAttr.getY(i) + dt * 0.22 * motionScale;
+        if (y > 1.45) y = 0.08;
         spAttr.setY(i, y);
-        spAttr.setX(i, spAttr.getX(i) + Math.sin(elapsed * 1.1 + steamPhases[i]) * 0.0014 * motionScale);
+        spAttr.setX(i, spAttr.getX(i) + Math.sin(elapsed * 1.1 + steamSeeds[i]) * 0.0012 * motionScale);
       }
       spAttr.needsUpdate = true;
 
-      // Project 3D hotspot pins
+      // Project 3D room hotspot pins
       const w = container.clientWidth;
       const h = container.clientHeight;
       spotEls.forEach(({ sp, el }) => {
-        projVec.copy(sp.pos).project(camera);
+        projVec.set(sp.pos.x, sp.pos.y * currentUnfold + 0.08, sp.pos.z).project(camera);
         if (projVec.z > 1) {
           el.style.opacity = '0';
           return;
@@ -536,16 +607,16 @@ export function createScene03Diorama({ container, onStateChange }) {
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
       container.removeEventListener('wheel', onWheel);
-      delete container.dataset.dioramaLighting;
       labelLayer.remove();
-      woodTex.dispose();
-      darkWoodTex.dispose();
-      tatamiTex.dispose();
-      concreteTex.dispose();
+      floorplanTex.dispose();
+      wallHinokiTex.dispose();
+      yilanViewTex.dispose();
       steamTex.dispose();
+      panoGeo.dispose();
+      panoMat.dispose();
+      waterMat.dispose();
       steamGeo.dispose();
       steamMat.dispose();
-      waterMat.dispose();
     },
   };
 }

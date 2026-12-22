@@ -298,6 +298,13 @@ function mountConcept(idx) {
     },
     onStateChange: (ev) => {
       if (ev.type === 'dioramaSpot') updateDioramaSpotUI(ev.spot);
+      if (ev.type === 'dioramaUnfold') {
+        const rangeEl = document.getElementById('diorama-unfold-range');
+        if (rangeEl) rangeEl.value = String(ev.value.toFixed(2));
+        const isPlan = ev.value < 0.25;
+        document.getElementById('diorama-plan-btn')?.classList.toggle('is-active-pill', isPlan);
+        document.getElementById('diorama-3d-btn')?.classList.toggle('is-active-pill', !isPlan);
+      }
       if (ev.type === 'corridorIndex') updateCorridorUI(ev.index, ev.total, ev.hotel);
       if (ev.type === 'papercutChapter') updatePapercutUI(ev.chapter);
     },
@@ -360,9 +367,9 @@ function applyLanguage(lang) {
   document.getElementById('concept-hint').textContent = concept[lang].hint;
   document.getElementById('active-concept-h1').textContent = `${copy.brandTitle} — ${concept[lang].name}`;
   document.getElementById('corridor-headline').textContent = lang === 'zh' ? '創造精彩難忘的故事' : 'Create Unforgettable Stories';
-  document.getElementById('papercut-title').textContent = lang === 'zh' ? '老爺式旅行' : 'The Royal Journey';
+  document.getElementById('papercut-title').textContent = lang === 'zh' ? '實景立體客房' : 'Photo-to-3D Suite';
   document.getElementById('papercut-kicker').textContent =
-    lang === 'zh' ? '老爺酒店集團 年度企劃 — 探索島嶼與海島的感官漫遊' : 'ANNUAL EDITORIAL — SENSORY STORIES ACROSS ISLANDS & CITIES';
+    lang === 'zh' ? 'SINGLE PHOTO → 3D DEPTH RECONSTRUCTION' : 'SINGLE PHOTO → 3D DEPTH RECONSTRUCTION';
   document.getElementById('particles-title').innerHTML =
     lang === 'zh' ? '時間的流動，<br />與身心的歸處' : 'The Flow of Time,<br />A Sanctuary Within';
   document.getElementById('particles-sub').textContent =
@@ -659,10 +666,21 @@ document.querySelectorAll('.light-btn').forEach((btn) => {
 document.querySelectorAll('.spot-chip').forEach((btn) => {
   btn.addEventListener('click', () => activeSceneCtrl?.setSubState('selectSpot', btn.dataset.spot));
 });
-document.getElementById('diorama-reset-btn').addEventListener('click', () => activeSceneCtrl?.setSubState('resetDiorama'));
+document.getElementById('diorama-plan-btn')?.addEventListener('click', () => {
+  activeSceneCtrl?.setSubState('setViewMode', 'plan');
+});
+document.getElementById('diorama-3d-btn')?.addEventListener('click', () => {
+  activeSceneCtrl?.setSubState('setViewMode', '3d');
+});
+document.getElementById('diorama-unfold-range')?.addEventListener('input', (e) => {
+  const val = Number(e.target.value);
+  activeSceneCtrl?.setSubState('setUnfoldSlider', val);
+  document.getElementById('diorama-plan-btn')?.classList.toggle('is-active-pill', val < 0.25);
+  document.getElementById('diorama-3d-btn')?.classList.toggle('is-active-pill', val >= 0.25);
+});
 document.getElementById('diorama-explore-btn').addEventListener('click', () => {
-  const taichung = HOTELS.find((h) => h.id === 'taichung') || HOTELS[0];
-  openHotelDetail(taichung);
+  const chiaohsi = HOTELS.find((h) => h.id === 'chiaohsi') || HOTELS[0];
+  openHotelDetail(chiaohsi);
 });
 
 // Concept 04 actions
@@ -670,11 +688,18 @@ document.getElementById('corridor-prev-btn').addEventListener('click', () => act
 document.getElementById('corridor-next-btn').addEventListener('click', () => activeSceneCtrl?.setSubState('corridorNext'));
 document.getElementById('corridor-open-btn').addEventListener('click', () => openHotelDetail(state.corridorHotel));
 
-// Concept 05 actions
+// Concept 05 actions (Single-Photo-to-3D Spatial Room)
 document.querySelectorAll('.chapter-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
     const ch = Number(btn.dataset.chapter);
     activeSceneCtrl?.setSubState('setChapter', ch);
+  });
+});
+document.querySelectorAll('.photo3d-mode-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const mode = btn.dataset.room3d;
+    document.querySelectorAll('.photo3d-mode-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.room3d === mode));
+    activeSceneCtrl?.setSubState('setRoom3DMode', mode);
   });
 });
 document.getElementById('papercut-open-btn').addEventListener('click', () => openHotelDetail(state.selectedHotel));

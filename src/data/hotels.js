@@ -7,6 +7,16 @@ import chihpinImg from '../assets/images/chihpin.webp';
 import palauImg from '../assets/images/palau.webp';
 import mauritiusImg from '../assets/images/mauritius.webp';
 
+import suiteFloorplanImg from '../assets/images/suite_floorplan.webp';
+import windowViewYilanImg from '../assets/images/window_view_yilan.webp';
+import roomWallHinokiImg from '../assets/images/room_wall_hinoki.webp';
+import suiteOnsenImg from '../assets/images/suite_onsen.webp';
+import suiteGalleryImg from '../assets/images/suite_gallery.webp';
+import suitePalauImg from '../assets/images/suite_palau.webp';
+import depthOnsenImg from '../assets/images/depth_onsen.webp';
+import depthGalleryImg from '../assets/images/depth_gallery.webp';
+import depthPalauImg from '../assets/images/depth_palau.webp';
+
 export const HOTEL_IMAGES = {
   jiaoxi: jiaoxiImg,
   beitou: beitouImg,
@@ -16,6 +26,18 @@ export const HOTEL_IMAGES = {
   chihpin: chihpinImg,
   palau: palauImg,
   mauritius: mauritiusImg,
+};
+
+export const SCENE_ASSETS = {
+  suiteFloorplan: suiteFloorplanImg,
+  windowViewYilan: windowViewYilanImg,
+  roomWallHinoki: roomWallHinokiImg,
+  suiteOnsen: suiteOnsenImg,
+  suiteGallery: suiteGalleryImg,
+  suitePalau: suitePalauImg,
+  depthOnsen: depthOnsenImg,
+  depthGallery: depthGalleryImg,
+  depthPalau: depthPalauImg,
 };
 
 export const CONCEPTS = [
@@ -62,18 +84,18 @@ export const CONCEPTS = [
     num: '03',
     theme: 'light',
     zh: {
-      name: '建築微縮',
-      short: '建築微縮',
-      tagline: '360° 可旋轉等角立體套房 × 當代藝術中庭',
-      subtitle: 'DRAG 360° • SWITCH DAY / DUSK / NIGHT',
-      hint: '拖曳 360° 欣賞雙層建築剖面，點擊熱點與晨暮夜光影切換',
+      name: '平面展境',
+      short: '平面展境',
+      tagline: '建築平面圖旋轉展開 3D 套房實景 × 窗外蘭陽山海',
+      subtitle: 'ROTATE FLOORPLAN INTO 3D SUITE & PANORAMIC VIEW',
+      hint: '拖曳旋轉將 2D 建築平面圖展開成 3D 細緻套房與窗外山海，切換晨暮夜光影',
     },
     en: {
-      name: 'Arch Diorama',
-      short: 'Diorama',
-      tagline: '360° Interactive Isometric Suite & Art Gallery Cutaway',
-      subtitle: 'DRAG 360° • SWITCH DAY / DUSK / NIGHT',
-      hint: 'Drag to rotate the 1:50 cutaway model and toggle Day, Dusk, and Night atmospheres',
+      name: 'Plan to 3D Suite',
+      short: 'Plan → 3D',
+      tagline: 'Architectural Floor Plan Unfolding into 3D Suite & Mountain View',
+      subtitle: 'ROTATE FLOORPLAN INTO 3D SUITE & PANORAMIC VIEW',
+      hint: 'Drag or toggle to transform the 2D floor plan into a 3D suite overlooking Yilan mountains',
     },
   },
   {
@@ -98,20 +120,20 @@ export const CONCEPTS = [
   {
     id: 'papercut',
     num: '05',
-    theme: 'light',
+    theme: 'dark',
     zh: {
-      name: '立體手帳',
-      short: '立體手帳',
-      tagline: '2.5D 紙雕立體書 × 老爺式旅行在地提案',
-      subtitle: 'SWITCH CHAPTERS • MOVE CURSOR FOR DEPTH',
-      hint: '切換三大旅程章節，觀看 3D 立體書摺頁展開山林、古磚與海島',
+      name: '實景立體房',
+      short: '實景立體房',
+      tagline: '單張客房照片 3D 深度重建 × 沉浸式立體步入體驗',
+      subtitle: 'SINGLE PHOTO TO 3D SPATIAL ROOM • DRAG & SCROLL TO STEP INSIDE',
+      hint: '移動滑鼠或拖曳環視、滾輪步入單張照片重建的 3D 客房，可切換 3D 深度網格與 2D 原圖對比',
     },
     en: {
-      name: 'Pop-Up Book',
-      short: 'Pop-Up Book',
-      tagline: 'Tactile 3D Paper-Cut Pop-Up Story of The Royal Journey',
-      subtitle: 'SWITCH CHAPTERS • MOVE CURSOR FOR DEPTH',
-      hint: 'Switch journey chapters to unfold layered 3D paper-cut worlds across mountains, cities & islands',
+      name: 'Photo to 3D Room',
+      short: 'Photo → 3D',
+      tagline: 'Single Guestroom Photograph Reconstructed into Interactive 3D Space',
+      subtitle: 'SINGLE PHOTO TO 3D SPATIAL ROOM • DRAG & SCROLL TO STEP INSIDE',
+      hint: 'Move pointer, drag to orbit, or scroll to step inside a single photo reconstructed in 3D depth',
     },
   },
   {

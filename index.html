@@ -121,12 +121,15 @@
       </div>
     </section>
 
-    <!-- CONCEPT 03 OVERLAY: Architectural Diorama -->
-    <section class="concept-hud" data-hud="diorama" aria-label="Architectural Diorama Controls">
+    <!-- CONCEPT 03 OVERLAY: Floor Plan to 3D Room & Window View -->
+    <section class="concept-hud" data-hud="diorama" aria-label="Floor Plan to 3D Suite Controls">
       <div class="diorama-stamp">
-        <p class="stamp-kicker">PROJECT ARCHIVE NO. 03</p>
-        <p class="stamp-title">1:50 ARCHITECTURAL CUTAWAY</p>
-        <button type="button" class="mini-action light-surface" id="diorama-reset-btn">↻ 還原等角視角</button>
+        <p class="stamp-kicker">ARCHITECTURAL FLOOR PLAN → 3D</p>
+        <p class="stamp-title">ROYAL ONSEN SUITE • 112 m²</p>
+        <div class="plan-view-toggle" role="group" aria-label="2D Plan or 3D Suite View">
+          <button type="button" class="mini-action" id="diorama-plan-btn">⊞ 2D 平面圖</button>
+          <button type="button" class="mini-action is-active-pill" id="diorama-3d-btn">◈ 3D 實景展開</button>
+        </div>
       </div>
 
       <aside class="studio-card diorama-card" id="diorama-card">
@@ -135,16 +138,20 @@
           <button type="button" class="light-btn" data-lighting="dusk">◐ 暮色 DUSK</button>
           <button type="button" class="light-btn" data-lighting="night">☾ 夜境 NIGHT</button>
         </div>
-        <p class="studio-tag" id="diorama-spot-tag">01 檜木湯池</p>
-        <h2 class="studio-title" id="diorama-spot-title">42°C 景觀白磺檜木風呂</h2>
-        <p class="studio-specs">112 m² • Floor 4–5 • 42°C Thermal Onsen</p>
+        <div class="unfold-slider-row">
+          <label for="diorama-unfold-range">平面圖 → 3D 展開</label>
+          <input type="range" id="diorama-unfold-range" min="0" max="1" step="0.01" value="1" />
+        </div>
+        <p class="studio-tag" id="diorama-spot-tag">01 景觀湯池</p>
+        <h2 class="studio-title" id="diorama-spot-title">火山岩美人湯與山景露台</h2>
+        <p class="studio-specs">112 m² • Yilan Mountain &amp; Pacific Horizon</p>
         <p class="studio-desc" id="diorama-spot-desc">
-          嚴選台灣檜木格柵引進自然山風與柔光，結合原石湯池與恆溫美人泉水，獨享不被打擾的私密湯浴。
+          從平面圖原寸展開的降板原石溫泉池，引進礁溪 42°C 碳酸氫鈉泉，泡湯同時直望窗外雲霧山谷。
         </p>
         <div class="diorama-spot-pills">
-          <button type="button" class="spot-chip is-active" data-spot="onsen">01 檜木湯池</button>
-          <button type="button" class="spot-chip" data-spot="atrium">02 藝術中庭</button>
-          <button type="button" class="spot-chip" data-spot="tatami">03 和室套房</button>
+          <button type="button" class="spot-chip is-active" data-spot="onsen">01 景觀湯池</button>
+          <button type="button" class="spot-chip" data-spot="tatami">02 和室茶席</button>
+          <button type="button" class="spot-chip" data-spot="window">03 窗外山海</button>
         </div>
         <button type="button" class="btn-dark-solid" id="diorama-explore-btn" data-i18n="exploreHotel">探索套房與館別</button>
       </aside>
@@ -176,33 +183,40 @@
       </div>
     </section>
 
-    <!-- CONCEPT 05 OVERLAY: 2.5D Paper-Cut Pop-Up Book -->
-    <section class="concept-hud" data-hud="papercut" aria-label="The Royal Journey Pop-Up Book">
-      <div class="papercut-header">
-        <p class="papercut-kicker" id="papercut-kicker">老爺酒店集團 年度企劃 — 探索島嶼與海島的感官漫遊</p>
-        <h2 class="papercut-title" id="papercut-title">老爺式旅行</h2>
-        <p class="papercut-en">THE ROYAL JOURNEY</p>
+    <!-- CONCEPT 05 OVERLAY: Single Photo to 3D Spatial Room -->
+    <section class="concept-hud" data-hud="papercut" aria-label="Single Photo to 3D Spatial Room">
+      <div class="photo3d-topbar">
+        <div class="photo3d-title-wrap">
+          <p class="photo3d-kicker" id="papercut-kicker">SINGLE PHOTO → 3D DEPTH RECONSTRUCTION</p>
+          <h2 class="photo3d-title" id="papercut-title">實景立體客房</h2>
+        </div>
 
-        <div class="chapter-switcher" role="tablist" aria-label="Journey Chapters">
-          <button type="button" class="chapter-btn is-active" data-chapter="0">
-            <span class="chapter-zh">山林溫泉</span>
-            <span class="chapter-en">MOUNTAIN &amp; ONSEN</span>
-          </button>
-          <button type="button" class="chapter-btn" data-chapter="1">
-            <span class="chapter-zh">城市藝廊</span>
-            <span class="chapter-en">URBAN GALLERY</span>
-          </button>
-          <button type="button" class="chapter-btn" data-chapter="2">
-            <span class="chapter-zh">海島假期</span>
-            <span class="chapter-en">ISLAND ESCAPE</span>
-          </button>
+        <div class="photo3d-mode-pill" role="group" aria-label="3D Photo Reconstruction Mode">
+          <button type="button" class="photo3d-mode-btn is-active" data-room3d="3d">◈ 沉浸 3D 實景</button>
+          <button type="button" class="photo3d-mode-btn" data-room3d="mesh">▦ 3D 深度網格</button>
+          <button type="button" class="photo3d-mode-btn" data-room3d="flat">▭ 2D 原圖對比</button>
         </div>
       </div>
 
-      <aside class="papercut-story-note" id="papercut-note">
-        <p class="note-chapter" id="papercut-note-tag">CHAPTER 01 • 礁溪・北投・知本</p>
-        <p class="note-text" id="papercut-note-body">以紙藝微縮山嵐與湯泉，在溫潤白磺與美人湯中卸下日常喧囂。</p>
-        <button type="button" class="text-link terra" id="papercut-open-btn">開啟推薦旅宿 →</button>
+      <div class="photo3d-suite-dock" role="tablist" aria-label="Suite Photo Selector">
+        <button type="button" class="chapter-btn is-active" data-chapter="0">
+          <span class="chapter-zh">01 礁溪溫泉套房</span>
+          <span class="chapter-en">ONSEN SUITE</span>
+        </button>
+        <button type="button" class="chapter-btn" data-chapter="1">
+          <span class="chapter-zh">02 台中藝廊套房</span>
+          <span class="chapter-en">GALLERY SUITE</span>
+        </button>
+        <button type="button" class="chapter-btn" data-chapter="2">
+          <span class="chapter-zh">03 帛琉海景別墅</span>
+          <span class="chapter-en">LAGOON VILLA</span>
+        </button>
+      </div>
+
+      <aside class="photo3d-story-note" id="papercut-note">
+        <p class="note-chapter" id="papercut-note-tag">PHOTO 01 • 單張實景照片 3D 空間重建</p>
+        <p class="note-text" id="papercut-note-body">由單張礁溪老爺套房實景照片即時透過深度圖反投影至 3D 空間，拖曳環視或滾輪步入體驗立體景深。</p>
+        <button type="button" class="text-link" id="papercut-open-btn">探索館別與訂房 →</button>
       </aside>
     </section>
 
